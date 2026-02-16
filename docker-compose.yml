@@ -1,0 +1,88 @@
+# File: docker-compose.yml
+version: '3.8'
+
+services:
+  chain-a:
+    image: ethereumjs/ethereumjs-devnet:latest
+    ports:
+      - '8545:8545'
+    environment:
+      - CHAIN_ID=1111
+      - NETWORK_ID=1111
+      - PORT=8545
+    healthcheck:
+      test:
+        - CMD
+        - curl
+        - '-f'
+        - 'http://localhost:8545'
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - bridge-network
+    volumes:
+      - chain-a-data:/root/.ethereum
+
+  chain-b:
+    image: ethereumjs/ethereumjs-devnet:latest
+    ports:
+      - '9545:8545'
+    environment:
+      - CHAIN_ID=2222
+      - NETWORK_ID=2222
+      - PORT=8545
+    healthcheck:
+      test:
+        - CMD
+        - curl
+        - '-f'
+        - 'http://localhost:8545'
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - bridge-network
+    volumes:
+      - chain-b-data:/root/.ethereum
+
+  relayer:
+    build:
+      context: .
+      dockerfile: relayer/Dockerfile
+    depends_on:
+      chain-a:
+        condition: service_healthy
+      chain-b:
+        condition: service_healthy
+    environment:
+      - CHAIN_A_RPC=http://chain-a:8545
+      - CHAIN_B_RPC=http://chain-b:8545
+      - PRIVATE_KEY=0xac0974bec39a17e36ba4a6b4d238ff944bacb476c6b8d6c1f02e1d45cc7d5e81
+      - CONFIRMATION_BLOCKS=1
+      - RELAYER_POLL_INTERVAL=5000
+      - RELAYER_DB_PATH=/data/bridge.db
+    volumes:
+      - relayer-data:/data
+      - ./deployments:/app/deployments:ro
+    networks:
+      - bridge-network
+    healthcheck:
+      test:
+        - CMD
+        - 'true'
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+networks:
+  bridge-network:
+    driver: bridge
+
+volumes:
+  chain-a-data:
+  chain-b-data:
+  relayer-data:
