@@ -1,0 +1,41 @@
+{
+  "name": "omnichain-asset-bridge",
+  "version": "1.0.0",
+  "description": "Production-ready local omnichain asset bridge with relayer and governance",
+  "type": "module",
+  "main": "relayer/index.js",
+  "scripts": {
+    "build": "hardhat compile",
+    "deploy": "hardhat run scripts/deploy-chainA.js && hardhat run scripts/deploy-chainB.js",
+    "test": "hardhat test",
+    "test:integration": "hardhat test tests/integration.test.js",
+    "test:replay": "hardhat test tests/replay.test.js",
+    "test:recovery": "hardhat test tests/recovery.test.js",
+    "relayer": "node relayer/index.js",
+    "docker:up": "docker-compose up -d",
+    "docker:down": "docker-compose down -v",
+    "docker:logs": "docker-compose logs -f"
+  },
+  "keywords": [
+    "blockchain",
+    "bridge",
+    "solidity",
+    "ethereum",
+    "omnichain"
+  ],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "@nomicfoundation/hardhat-chai-matchers": "^2.0.0",
+    "@nomicfoundation/hardhat-ethers": "^3.0.0",
+    "chai": "^4.3.7",
+    "hardhat": "^2.17.0"
+  },
+  "dependencies": {
+    "@openzeppelin/contracts": "^4.9.3",
+    "better-sqlite3": "^9.0.0",
+    "dotenv": "^16.3.1",
+    "ethers": "^6.7.0"
+  }
+}
+
